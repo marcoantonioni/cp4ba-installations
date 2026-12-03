@@ -1919,15 +1919,6 @@ rpa_update_computer() {
   
   _rpa_require_token || return 1
 
-# PUT
-#	https://cpd-cp4ba-rpa-34-managed-1.apps.itz-rnvsfs.infra01-lb.fra02.techzone.ibm.com/rpa/api/v1.0/en-US/computer/631ea0ee-6cb4-4936-9a04-c2ed86dabd42  
-
-# computer enable multi session, credential group id (capacity = numero credenziali)
-# {"name":"RPA1","credentialId":"859f9158-2585-4e73-9de0-d0c734f447bb","vncPassword":null,"runtimePercentageForQueues":100,"standingByRuntimes":null,"capacity":2,"id":"631ea0ee-6cb4-4936-9a04-c2ed86dabd42"}
-
-# computer disable multi session, credential id (capacity = 1)
-# {"name":"RPA2","credentialId":"88d7f3ad-4a52-4e72-94c4-478f5a404158","vncPassword":null,"runtimePercentageForQueues":100,"standingByRuntimes":null,"capacity":1,"id":"99a5362d-7e30-4a05-bd34-9ce494ac1cb1"}
-
   local payload
   payload=$(jq -n \
     --arg  gid "$computer_group_id" \

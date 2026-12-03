@@ -238,7 +238,13 @@ checkExtDbCertificates() {
 }
 
 testConfiguration () {
-  log_warning "testConfiguration not yet implemented!"
+  _LDAP_PARAMS=""
+  if [[ ! -z "${CP4BA_INST_LDAP_CFG_FILE}" ]]; then
+    _LDAP_PARAMS="-l ${CP4BA_INST_LDAP_CFG_FILE}"
+  fi
+
+  ${_SCRIPT_DIR}/cp4ba-deploy-env.sh -c ${_CFG} -g ${_LDAP_PARAMS}
+
 }
 
 if [[ "${_TEST_CFG}" = "true" ]]; then

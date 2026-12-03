@@ -2,7 +2,7 @@
 
 Utilities for IBM Cloud Pak® for Business Automation
 
-<i>Last update: 2026-11-23</i> (see changelog.md for details)
+<i>Last update: 2026-12-03</i> (see changelog.md for details)
 
 As of June 26 2026, the 'main' branch contains artifacts compatible with v26.
 
@@ -697,7 +697,7 @@ export CP4BA_INST_DB_SSL_CERTIFICATE_FOLDER="${CP4BA_INST_DB_SSL_CERTIFICATE_FOL
 Create certificates
 
 ```
-./cp4ba-create-certificates.sh -c $CONFIG_FILE -t $CP4BA_INST_DB_SSL_CERTIFICATE_FOLDER$
+./cp4ba-create-certificates.sh -c $CONFIG_FILE -t $CP4BA_INST_DB_SSL_CERTIFICATE_FOLDER
 ```
 
 Step 1. Install dbms and keep self signed certificates (automatically creates namespace if not exists)

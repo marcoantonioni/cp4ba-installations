@@ -1055,6 +1055,61 @@ createSecretAdminRegistry () {
 
 }
 
+#-----------------------------------------------------------------
+createGlobalCACert() {
+  if [[ ! -z "${CP4BA_INST_SECRET_NAME_GLOBAL_CA}" ]]; then
+    _CERT_FOLDER_NAME="cert-${CP4BA_INST_SECRET_NAME_GLOBAL_CA}-$USER-$RANDOM"
+    _CRT_TARGET_FOLDER="${_INST_TMP_FOLDER}/${_CERT_FOLDER_NAME}"
+    mkdir -p "${_CRT_TARGET_FOLDER}"
+    ../../cp4ba-installations/scripts/cp4ba-create-certificates.sh -c $_CFG -t "${_CRT_TARGET_FOLDER}" -s "cp4ba-global" -l "cp4ba-global"
+    if [[ $? -eq 0 ]]; then
+
+      oc delete secret -n ${CP4BA_INST_NAMESPACE} ${CP4BA_INST_SECRET_NAME_GLOBAL_CA} 2>/dev/null 1>/dev/null
+
+      oc create secret -n ${CP4BA_INST_NAMESPACE} tls ${CP4BA_INST_SECRET_NAME_GLOBAL_CA} --cert="${_CRT_TARGET_FOLDER}/client.cert" --key="${_CRT_TARGET_FOLDER}/client.key" 2>/dev/null 1>/dev/null
+
+      rm -fr "${_CRT_TARGET_FOLDER}"
+    else
+      log_error "Cannoyt create global certificate for secret '${CP4BA_INST_SECRET_NAME_GLOBAL_CA}'"
+      exit 1
+    fi
+  fi
+}
+
+#-----------------------------------------------------------------
+createDefaultCACert() {
+  if [[ ! -z "${CP4BA_INST_SECRET_NAME_DEFAULT_CA}" ]]; then
+    _INGRESCONTROLLER_NAME=$(oc get ingresscontrollers.operator.openshift.io -n openshift-ingress-operator --no-headers | awk '{print $1}')
+    if [[ ! -z "${_INGRESCONTROLLER_NAME}" ]]; then
+      _INGRESCONTROLLER_CERT_NAME=$(oc get ingresscontrollers.operator.openshift.io -n openshift-ingress-operator ${_INGRESCONTROLLER_NAME} -o jsonpath="{.spec.defaultCertificate.name}" | sed 's/"//g')
+      if [[ ! -z "${_INGRESCONTROLLER_CERT_NAME}" ]]; then
+        _SEC_KEY=$(oc get secret $_INGRESCONTROLLER_CERT_NAME -n openshift-ingress -o jsonpath="{.data.tls\.key}" | base64 -d)
+        _SEC_CRT=$(oc get secret $_INGRESCONTROLLER_CERT_NAME -n openshift-ingress -o jsonpath="{.data.tls\.crt}" | base64 -d)
+
+        if [[ ! -z "${_SEC_KEY}" && ! -z "_SEC_CRT" ]]; then
+          _FILE_PREFIX="cert-${CP4BA_INST_SECRET_NAME_DEFAULT_CA}-$USER-$RANDOM"
+          _KEY_FILE="${_INST_TMP_FOLDER}/${_FILE_PREFIX}.key"
+          _CRT_FILE="${_INST_TMP_FOLDER}/${_FILE_PREFIX}.crt"
+          echo "${_SEC_KEY}" > "${_KEY_FILE}"
+          echo "${_SEC_CRT}" > "${_CRT_FILE}"
+
+          oc delete secret -n ${CP4BA_INST_NAMESPACE} ${CP4BA_INST_SECRET_NAME_DEFAULT_CA} 2>/dev/null 1>/dev/null
+
+          oc create secret -n ${CP4BA_INST_NAMESPACE} tls ${CP4BA_INST_SECRET_NAME_DEFAULT_CA} --cert="${_CRT_FILE}" --key="${_KEY_FILE}" 2>/dev/null 1>/dev/null
+        else
+          log_error "Cannot obtain cert/key for ingress certificate"
+          exit 1
+        fi
+      else
+        log_error "Cannot find ingress controller certificate name"
+        exit 1
+      fi
+    else
+      log_error "Cannot find ingress controller name"
+      exit 1
+    fi
+  fi
+}
 
 #-------------------------------
 createSecrets () {
@@ -1135,6 +1190,11 @@ createSecrets () {
   createSecretAIServices
   createSecretAWS
 
+  # 20261203
+  createGlobalCACert
+  createDefaultCACert
+
+  # -------------------------
   if [[ $_ERROR = 1 ]]; then
     if [[ "${_SILENT}" = "false" ]]; then
       echo ""
@@ -1143,7 +1203,7 @@ createSecrets () {
       echo "" 
     fi
   fi
-
+  
 }
 
 log_msg "=============================================================="

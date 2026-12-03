@@ -1,6 +1,18 @@
 
 # Change Log
 
+## [1.7.22] - 2026-12-03
+
+### Added
+
+- Content Assistant ObjectStore metadata setup [work in progress]
+
+### Changed
+
+Added secrets for CCXAIServices
+
+### Fixed
+
 ## [1.7.21] - 2026-11-25
 
 ### Added

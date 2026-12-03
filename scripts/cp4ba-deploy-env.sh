@@ -1293,6 +1293,7 @@ startDeployEnv () {
     # 20260212
     postInstallationSteps
 
+    log_msg "=============================================================="
     log_info "${_CLR_GREEN}CP4BA environment '${_CLR_YELLOW}${CP4BA_INST_ENV}${_CLR_GREEN}' in namespace '${_CLR_YELLOW}${CP4BA_INST_NAMESPACE}${_CLR_GREEN}' is \x1b[5mREADY\x1b[25m${_CLR_NC}"
 
   else

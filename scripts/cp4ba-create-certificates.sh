@@ -7,6 +7,8 @@ _me=$(basename "$0")
 
 _CFG=""
 _TARGET_FOLDER="/tmp"
+_SUBJECT_CERT_SERVER=""
+_SUBJECT_CERT_CLIENT=""
 
 #--------------------------------------------------------
 _CLR_RED="\033[0;31m"   #'0;31' is Red's ANSI color code
@@ -18,11 +20,13 @@ _CLR_NC="\033[0m"
 
 #--------------------------------------------------------
 # read command line params
-while getopts c:t:k flag
+while getopts c:t:s:l:k flag
 do
     case "${flag}" in
         c) _CFG=${OPTARG};;
         t) _TARGET_FOLDER=${OPTARG};;
+        s) _SUBJECT_CERT_SERVER=${OPTARG};;
+        l) _SUBJECT_CERT_CLIENT=${OPTARG};;
     esac
 done
 
@@ -31,7 +35,14 @@ if [[ -z "${_CFG}" ]]; then
   exit 1
 fi
 
-source "${_CFG}"
+source "${_CFG}" 2>/dev/null
+
+if [[ -z "${_SUBJECT_CERT_SERVER}" ]]; then
+  _SUBJECT_CERT_SERVER="${CP4BA_INST_DB_1_CR_NAME_SSL}"
+fi
+if [[ -z "${_SUBJECT_CERT_CLIENT}" ]]; then
+  _SUBJECT_CERT_CLIENT="postgres-client"
+fi
 
 #----------------------------------------------------
 _SCRIPT_PATH="${BASH_SOURCE}"
@@ -79,15 +90,15 @@ _createDBCertificates () {
 _CERT_FOLDER=$1
 _CERT_SERVER_NAME=$2
 
-_CERT_PASS=marco
-_CERT_VERIFY="false"
-_CERT_CA_PREFIX_NAME="my-ca"
-_CERT_SERVER_PREFIX_NAME="my-server"
-_CERT_CLIENT_PREFIX_NAME="my-client"
-
-_CERT_ISSUER_SUBJ="/CN=my-postgres"
-_CERT_SUBJ_SERVER="/CN=${_CERT_SERVER_NAME}"
-_CERT_SUBJ_CLIENT="/CN=client.${_CERT_SERVER_NAME}"
+#_CERT_PASS=marco
+#_CERT_VERIFY="false"
+#_CERT_CA_PREFIX_NAME="my-ca"
+#_CERT_SERVER_PREFIX_NAME="my-server"
+#_CERT_CLIENT_PREFIX_NAME="my-client"
+#
+#_CERT_ISSUER_SUBJ="/CN=my-postgres"
+#_CERT_SUBJ_SERVER="/CN=${_CERT_SERVER_NAME}"
+#_CERT_SUBJ_CLIENT="/CN=client.${_CERT_SERVER_NAME}"
 
 # CA conf
 mkdir -p ${_CERT_FOLDER}/ca.db.certs   # Signed certificates storage
@@ -151,12 +162,14 @@ openssl req -x509 -new -key ${_CERT_FOLDER}/ca.key -sha256 -days 36500 -out ${_C
 
 # SERVER
 openssl genrsa -out ${_CERT_FOLDER}/server.key 2048 2>/dev/null 1>/dev/null
-openssl req -new -sha256 -key ${_CERT_FOLDER}/server.key -out ${_CERT_FOLDER}/server-req.pem -subj "/CN=${CP4BA_INST_DB_1_CR_NAME_SSL}" -config ${_CERT_FOLDER}/req.conf 2>/dev/null 1>/dev/null
+# "/CN=${CP4BA_INST_DB_1_CR_NAME_SSL}"
+openssl req -new -sha256 -key ${_CERT_FOLDER}/server.key -out ${_CERT_FOLDER}/server-req.pem -subj "/CN=${_SUBJECT_CERT_SERVER}" -config ${_CERT_FOLDER}/req.conf 2>/dev/null 1>/dev/null
 openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA ${_CERT_FOLDER}/ca.cert -CAkey ${_CERT_FOLDER}/ca.key -CAcreateserial -in ${_CERT_FOLDER}/server-req.pem -out ${_CERT_FOLDER}/server.cert -extfile ${_CERT_FOLDER}/req.conf 2>/dev/null 1>/dev/null
 
 # CLIENT
 openssl genrsa -out ${_CERT_FOLDER}/client.key 2048 2>/dev/null 1>/dev/null
-openssl req -new -sha256 -key ${_CERT_FOLDER}/client.key -out ${_CERT_FOLDER}/client-req.pem -subj "/CN=postgres-client" -config ${_CERT_FOLDER}/req-client.conf 2>/dev/null 1>/dev/null
+# "/CN=postgres-client"
+openssl req -new -sha256 -key ${_CERT_FOLDER}/client.key -out ${_CERT_FOLDER}/client-req.pem -subj "/CN=${_SUBJECT_CERT_CLIENT}" -config ${_CERT_FOLDER}/req-client.conf 2>/dev/null 1>/dev/null
 openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA ${_CERT_FOLDER}/ca.cert -CAkey ${_CERT_FOLDER}/ca.key -CAcreateserial -in ${_CERT_FOLDER}/client-req.pem -out ${_CERT_FOLDER}/client.cert -extfile ${_CERT_FOLDER}/req-client.conf 2>/dev/null 1>/dev/null
 
 }
@@ -179,6 +192,7 @@ createCertificates () {
 }
 
 #----------------------------------------
-log_info "${_CLR_GREEN}Create certificates for service '${_CLR_YELLOW}${CP4BA_INST_DB_1_SERVICE_SSL}${_CLR_GREEN}'${_CLR_NC}"
+log_info "${_CLR_GREEN}Create certificates for service '${_CLR_YELLOW}${_SUBJECT_CERT_SERVER}${_CLR_GREEN}'${_CLR_NC}"
 
-createCertificates ${_TARGET_FOLDER} ${CP4BA_INST_DB_1_SERVICE_SSL}
+createCertificates ${_TARGET_FOLDER} ${_SUBJECT_CERT_SERVER} #${CP4BA_INST_DB_1_SERVICE_SSL}
+exit 0

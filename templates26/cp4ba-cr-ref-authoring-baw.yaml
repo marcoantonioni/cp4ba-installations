@@ -53,7 +53,7 @@ spec:
     sc_deployment_platform: "${CP4BA_INST_PLATFORM}"
     sc_deployment_profile_size: "${CP4BA_INST_DEPL_PROFILE_SIZE}"
     sc_ingress_enable: false
-    trusted_certificate_list: []
+    trusted_certificate_list: [${CP4BA_INST_SHARED_CONFIG_TRUSTED_CERTS}]
     storage_configuration:
       sc_dynamic_storage_classname: "${CP4BA_INST_SC_FILE}"
       sc_slow_file_storage_classname: "${CP4BA_INST_SC_FILE}"
