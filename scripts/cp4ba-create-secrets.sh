@@ -1096,6 +1096,9 @@ createDefaultCACert() {
           oc delete secret -n ${CP4BA_INST_NAMESPACE} ${CP4BA_INST_SECRET_NAME_DEFAULT_CA} 2>/dev/null 1>/dev/null
 
           oc create secret -n ${CP4BA_INST_NAMESPACE} tls ${CP4BA_INST_SECRET_NAME_DEFAULT_CA} --cert="${_CRT_FILE}" --key="${_KEY_FILE}" 2>/dev/null 1>/dev/null
+
+          rm "${_KEY_FILE}"
+          rm "${_CRT_FILE}"
         else
           log_error "Cannot obtain cert/key for ingress certificate"
           exit 1

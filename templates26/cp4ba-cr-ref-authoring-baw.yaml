@@ -563,6 +563,14 @@ spec:
 
     ic_icn_init_info:
       icn_repos:
+        - add_repo_id: "MYDEMOREPO1"
+          add_repo_ce_wsi_url: "https://{{ meta.name }}-cpe-stateless-svc.{{ meta.namespace }}.svc:9443/wsi/FNCEWS40MTOM/"
+          add_repo_os_sym_name: "${CP4BA_INST_CPE_OBJSTORAGE_BAWINS1TOS}"
+          add_repo_os_dis_name: "${CP4BA_INST_CPE_OBJSTORAGE_BAWINS1TOS}"
+          add_repo_workflow_enable: true
+          add_repo_work_conn_pnt: "${CP4BA_INST_CPE_OBJSTORAGE_BAWINS1TOS_CONN_NAME}:${CP4BA_INST_CPE_OBJSTORAGE_BAWINS1TOS_REGION_NUM}"
+          add_repo_protocol: "FileNetP8WSI"
+
         # - add_repo_id: "my_demo_repo1"
         #   add_repo_ce_wsi_url: "https://{{ meta.name }}-cpe-stateless-svc.{{ meta.namespace }}.svc:9443/wsi/FNCEWS40MTOM/"
         #   add_repo_os_sym_name: "${CP4BA_INST_CPE_OBJSTORAGE_BAWINS1OS1}"
@@ -580,12 +588,19 @@ spec:
         #   add_repo_protocol: "FileNetP8WSI"
 
       icn_desktop:
-        - add_desktop_id: "my_demo"
-          add_desktop_name: "icn_desktop"
-          add_desktop_description: "This is My ICN desktop"
+        - add_desktop_id: "MYDEMO1"
+          add_desktop_name: "MYDEMO1"
+          add_desktop_description: "This is MYDEMO1 desktop (TOS)"
           add_desktop_is_default: false
-          add_desktop_repo_id: "my_demo_repo1"
-          add_desktop_repo_workflow_enable: false
+          add_desktop_repo_id: "MYDEMOREPO1"
+          add_desktop_repo_workflow_enable: true
+
+        # - add_desktop_id: "my_demo"
+        #   add_desktop_name: "icn_desktop"
+        #   add_desktop_description: "This is My ICN desktop"
+        #   add_desktop_is_default: false
+        #   add_desktop_repo_id: "my_demo_repo1"
+        #   add_desktop_repo_workflow_enable: false
 
         # - add_desktop_description: "${CP4BA_INST_CPE_OBJSTORAGE_BAWINS1CONTENT}"
         #   add_desktop_id: "${CP4BA_INST_CPE_OBJSTORAGE_BAWINS1CONTENT}"
