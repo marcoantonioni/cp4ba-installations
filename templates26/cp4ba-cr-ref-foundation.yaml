@@ -57,7 +57,7 @@ spec:
       sc_fast_file_storage_classname: "${CP4BA_INST_SC_FILE}"
       sc_block_storage_classname: "${CP4BA_INST_SC_BLOCK}"
     sc_ingress_enable: false
-    trusted_certificate_list: []
+    trusted_certificate_list: [${CP4BA_INST_SHARED_CONFIG_TRUSTED_CERTS}]
     sc_iam:
       default_admin_username: "${CP4BA_INST_IAM_ADMIN_USER}"
     enable_fips: false
