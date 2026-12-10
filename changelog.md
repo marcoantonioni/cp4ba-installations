@@ -1,6 +1,16 @@
 
 # Change Log
 
+## [1.7.23] - 2026-12-10
+
+### Added
+
+### Changed
+
+TLS secrets CCXAIServices (COS and IAM)
+
+### Fixed
+
 ## [1.7.22] - 2026-12-03
 
 ### Added

@@ -757,7 +757,7 @@ EOF
 # $1: url:port
 # $2: cert name
 # $3: output file
-getCertificate () {
+getCertificateForADSCfgMap () {
 
   log_info "${_CLR_GREEN}Getting certificate from: $1"  
   _FILE_TMP="${_INST_TMP_FOLDER}/cp4ba-ads-cert-$USER-$RANDOM"
@@ -795,7 +795,7 @@ data:
     _URL=${!__URL}
     _CRT=${!__CRT}
     if [[ ! -z "${_URL}" ]]; then
-      getCertificate ${_URL} ${_CRT} ${_CFGMAP_FILE_TMP}
+      getCertificateForADSCfgMap ${_URL} ${_CRT} ${_CFGMAP_FILE_TMP}
     fi
   done
 
@@ -1114,8 +1114,97 @@ createDefaultCACert() {
   fi
 }
 
-#-------------------------------
+#-----------------------------------------------------------------
+
+getCertificateData() {
+  _URL=$(echo $1 | sed 's#https://##g' | sed -e 's/\(:\).*$//g')
+  _PORT="$2"
+  _OUT_FILE="$3"
+  openssl s_client -showcerts -connect "${_URL}:${_PORT}" < /dev/null 2>/dev/null | sed -ne '/-BEGIN CERTIFICATE-/,/-END CERTIFICATE-/p' > "${_OUT_FILE}"
+}
+
+
+extractRootCertAuthFromFullPEM() {
+  _PEM_FILE="$1"
+  _TARGET_FOLDER="$2"
+  _PREFIX="$3"
+
+  cat "${_PEM_FILE}" \
+    | awk 'split_after == 1 {n++;split_after=0} 
+      /-----END CERTIFICATE-----/ {split_after=1}
+      {print > "'${_TARGET_FOLDER}/${_PREFIX}'" n ".pem"}'   
+}
+
+getFullPEM() {
+  _URL=$1
+  _PORT=$2
+  _OUT_FILE=$3
+  _SECRET_NAME="$4"
+  _EP="$5"
+  _TF="$6"
+  _ERR=0
+
+  if [[ ! -z "${_URL}" && ! -z "${_PORT}" ]]; then
+    getCertificateData "${_URL}" "${_PORT}" "${_OUT_FILE}"
+  fi
+  _CERT_DATA=$(cat "${_OUT_FILE}")
+  if [[ ! -z "${_CERT_DATA}" ]]; then
+    extractRootCertAuthFromFullPEM "${_OUT_FILE}" "${_TF}" "${_EP}"
+
+    if [[ -f "${_TF}/${_EP}2.pem" ]]; then
+      _CA_FORMATTED=$(cat "${_TF}/${_EP}2.pem" | sed 's/^/    /g')
+    else
+      if [[ -f "${_TF}/${_EP}1.pem" ]]; then
+        _CA_FORMATTED=$(cat "${_TF}/${_EP}1.pem" | sed 's/^/    /g')
+      else
+        _ERR=1
+      fi
+    fi
+
+    if [[ $_ERR -eq 0 ]]; then
+      log_debug "Secret '${_CLR_YELLOW}${_SECRET_NAME}${_CLR_NC}'"
+      oc delete secret -n ${CP4BA_INST_NAMESPACE} ${_SECRET_NAME} 2> /dev/null 1> /dev/null
+
+cat <<EOF | oc create -f - 2>/dev/null 1>/dev/null 
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ${_SECRET_NAME}
+  namespace: ${CP4BA_INST_NAMESPACE}
+type: Opaque
+stringData:
+  tls.crt: |
+${_CA_FORMATTED}
+EOF
+    else
+      log_error "Cannot get CA in PEM format for url '${CP4BA_INST_CCXAI_COS_BUCKET_URL}' and port '${CP4BA_INST_CCXAI_COS_BUCKET_URL_PORT}'"
+    fi
+
+  else
+    log_error "Cannot get certificate for url '${CP4BA_INST_CCXAI_COS_BUCKET_URL}' and port '${CP4BA_INST_CCXAI_COS_BUCKET_URL_PORT}'"
+    log_error "Secret '${CP4BA_INST_CCXAI_COS_BUCKET_URL_CERT_SECRET_NAME}' must be update with valid certificate."
+  fi
+}
+  
+createCCXAICOSCertificate() {
+  _TMP_FOLDER="${_INST_TMP_FOLDER}/trusted-certs-$USER-$RANDOM"
+  mkdir -p "${_TMP_FOLDER}" 
+  _TMP_PEM_FILE="${_TMP_FOLDER}/full-cert-cos.pem"  
+  getFullPEM "${CP4BA_INST_CCXAI_COS_BUCKET_URL}" "${CP4BA_INST_CCXAI_COS_BUCKET_URL_PORT}" "${_TMP_PEM_FILE}" "${CP4BA_INST_CCXAI_COS_BUCKET_URL_CERT_SECRET_NAME}" "cos" "${_TMP_FOLDER}"
+
+  _TMP_PEM_FILE="${_TMP_FOLDER}/full-cert-iam.pem"
+  getFullPEM "${CP4BA_INST_CCXAI_IAM_URL}" "${CP4BA_INST_CCXAI_IAM_PORT}" "${_TMP_PEM_FILE}" "${CP4BA_INST_CCXAI_IAM_URL_CERT_SECRET_NAME}" "iam" "${_TMP_FOLDER}"
+
+  rm -fr "${_TMP_FOLDER}"
+}
+  
+
+
+
+
+#-----------------------------------------------------------------
 createSecrets () {
+
   createSecretAdminRegistry
 
   if [[ "${CP4BA_INST_LDAP}" = "true" ]]; then
@@ -1196,6 +1285,9 @@ createSecrets () {
   # 20261203
   createGlobalCACert
   createDefaultCACert
+
+  # 20261210
+  createCCXAICOSCertificate
 
   # -------------------------
   if [[ $_ERROR = 1 ]]; then
