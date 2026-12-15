@@ -554,14 +554,14 @@ spec:
       icn_desktop:
         - add_desktop_id: "mydeskos1"
           add_desktop_name: "mydeskos1"
-          add_desktop_description: "This is mydek-os1 desktop"
+          add_desktop_description: "This is mydesk-os1 desktop"
           #add_desktop_is_default: false
           add_desktop_repo_id: "myrepoos1"
           #add_desktop_repo_workflow_enable: false
 
         - add_desktop_id: "mydeskos2"
           add_desktop_name: "mydeskos2"
-          add_desktop_description: "This is mydek-os2 desktop"
+          add_desktop_description: "This is mydesk-os2 desktop"
           #add_desktop_is_default: false
           add_desktop_repo_id: "myrepoos2"
           #add_desktop_repo_workflow_enable: false
