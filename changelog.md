@@ -1,6 +1,18 @@
 
 # Change Log
 
+## [1.7.23] - 2026-12-24
+
+### Added
+
+### Changed
+
+Custom Zenservice certificate with full chain
+
+### Fixed
+
+Optional creation of TLS secrets CCXAIServices (COS and IAM)
+
 ## [1.7.23] - 2026-12-10
 
 ### Added
