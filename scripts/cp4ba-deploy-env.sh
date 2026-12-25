@@ -284,6 +284,8 @@ updateZenServiceCertificate () {
      else
        _ZENCONFIGURED=1
      fi
+  else
+    log_info "ZenService with self signed certificates"
   fi
   return $_ZENCONFIGURED
 }
