@@ -276,14 +276,17 @@ checkPrereqVars () {
 #-------------------------------
 updateZenServiceCertificate () {
   _ZENCONFIGURED=0
+  _FLAG_SKIP_WAIT_UPD="-x"
   if [[ "${CP4BA_INST_ZS_CONFIGURE}" = "true" ]]; then
-
-     ${CP4BA_INST_UTILS_TOOLS_FOLDER}/cp4ba-tls-full-chain-update-ep.sh -x -n ${CP4BA_INST_NAMESPACE} -z ${CP4BA_INST_ZS_NAME} -s ${CP4BA_INST_ZS_TARGET_SECRET} -f ${CP4BA_INST_ZS_SOURCE_SECRET} -k ${CP4BA_INST_ZS_SOURCE_NAMESPACE}
-     if [[ $? -ne 0 ]]; then
-       log_warning "${_CLR_YELLOW}[✗] Warning, ZenService not updated with certificate ${CP4BA_INST_ZS_SOURCE_SECRET}.${_CLR_NC}"
-     else
-       _ZENCONFIGURED=1
-     fi
+    if [[ "${CP4BA_INST_ZS_WAIT_UPDATE_COMPLETION}" = "true" ]]; then
+      _FLAG_SKIP_WAIT_UPD=""
+    fi
+    ${CP4BA_INST_UTILS_TOOLS_FOLDER}/cp4ba-tls-full-chain-update-ep.sh ${_FLAG_SKIP_WAIT_UPD} -n ${CP4BA_INST_NAMESPACE} -z ${CP4BA_INST_ZS_NAME} -s ${CP4BA_INST_ZS_TARGET_SECRET} -f ${CP4BA_INST_ZS_SOURCE_SECRET} -k ${CP4BA_INST_ZS_SOURCE_NAMESPACE}
+    if [[ $? -ne 0 ]]; then
+      log_warning "${_CLR_YELLOW}[✗] Warning, ZenService not updated with certificate ${CP4BA_INST_ZS_SOURCE_SECRET}.${_CLR_NC}"
+    else
+      _ZENCONFIGURED=1
+    fi
   else
     log_info "ZenService with self signed certificates"
   fi
